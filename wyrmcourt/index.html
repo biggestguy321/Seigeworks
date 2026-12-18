@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wyrmcourt</title>
+  <meta name="description" content="Wyrmcourt: a two-player strategy game like chess, with dragons, wizards, archers and griffins. Play a friend on one screen or play the computer.">
+  <meta name="theme-color" content="#0a0d0e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/im-fell-english-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body class="is-loading">
+  <div id="scene3d" class="scene-layer" aria-hidden="true"></div>
+  <div id="scene2d" class="scene-layer"></div>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <div id="app">
+    <aside id="left" class="panel panel-left" aria-label="Players">
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1 class="wordmark">Wyrmcourt</h1>
+      </header>
+
+      <div class="players">
+        <section class="player" data-side="dusk" aria-live="polite">
+          <div class="player-head">
+            <span class="player-token" data-token="dusk"></span>
+            <div class="player-id">
+              <span class="player-name">Dusk</span>
+              <span class="player-role">Player two</span>
+            </div>
+            <time class="clock" data-clock="dusk" hidden>10:00</time>
+          </div>
+          <div class="tray-row">
+            <div class="tray" data-tray="dusk" aria-label="Pieces Dusk has taken"></div>
+            <span class="material" data-material="dusk"></span>
+          </div>
+          <div class="thinking" hidden><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span> thinking</div>
+        </section>
+
+        <div class="status" id="status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Dawn to move</span>
+        </div>
+
+        <section class="player" data-side="dawn" aria-live="polite">
+          <div class="player-head">
+            <span class="player-token" data-token="dawn"></span>
+            <div class="player-id">
+              <span class="player-name">Dawn</span>
+              <span class="player-role">Player one</span>
+            </div>
+            <time class="clock" data-clock="dawn" hidden>10:00</time>
+          </div>
+          <div class="tray-row">
+            <div class="tray" data-tray="dawn" aria-label="Pieces Dawn has taken"></div>
+            <span class="material" data-material="dawn"></span>
+          </div>
+          <div class="thinking" hidden><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span> thinking</div>
+        </section>
+      </div>
+    </aside>
+
+    <main id="stage" aria-label="Board">
+      <div id="check-banner" class="check-banner" hidden>
+        <span class="check-word">Check</span>
+        <span class="check-sub"></span>
+      </div>
+      <div id="picker" class="picker" hidden role="dialog" aria-label="Choose a promotion">
+        <p class="picker-title">Your soldier reached the far rank</p>
+        <p class="picker-sub">Choose what it becomes</p>
+        <div class="picker-options"></div>
+      </div>
+      <div id="toast" class="toast" hidden></div>
+    </main>
+
+    <aside id="right" class="panel panel-right" aria-label="Piece and moves">
+      <section id="inspector" class="inspector" aria-live="polite"></section>
+
+      <section class="moves">
+        <h2 class="section-title">Moves</h2>
+        <ol id="move-list" class="move-list"></ol>
+      </section>
+
+      <nav class="actions" aria-label="Game controls">
+        <div class="action-grid">
+          <button class="act" data-act="undo" title="Undo (U)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo</span></button>
+          <button class="act" data-act="flip" title="Flip the board (F)"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg><span>Flip</span></button>
+          <button class="act toggle" data-act="threats" aria-pressed="false" title="Show every square the opponent attacks (T)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Threats</span></button>
+          <button class="act toggle" data-act="view" aria-pressed="false" title="Switch between the 3D and flat board (V)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span data-label="view">Flat board</span></button>
+          <button class="act toggle" data-act="autoflip" aria-pressed="false" title="Turn the board toward whoever is to move"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>Auto-flip</span></button>
+          <button class="act" data-act="camera" title="Reset the camera (C)"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg><span>Camera</span></button>
+          <button class="act toggle" data-act="sound" aria-pressed="true" title="Sound on or off (M)"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="snd-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="snd-off" d="M17 9l5 6M22 9l-5 6"/></svg><span>Sound</span></button>
+          <button class="act" data-act="rules" title="How to play (H)"><svg viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>Rules</span></button>
+        </div>
+        <div class="action-row">
+          <button class="act act-wide" data-act="new"><span>New game</span></button>
+          <button class="act act-wide act-danger" data-act="resign"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>Resign</span></button>
+        </div>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- start screen -->
+  <div id="start" class="overlay overlay-start" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="start-inner">
+      <p class="start-kicker">A chess-style game for two players</p>
+      <h1 id="start-title" class="start-title">Wyrmcourt</h1>
+      <p class="start-lede">It plays like chess, with new pieces. Dragons fly over other pieces, wizards cast bolts and swap places with their own side, and archers shoot along open lines. Checkmate the enemy monarch to win.</p>
+
+      <div class="start-form">
+        <div class="opt-row" role="radiogroup" aria-label="Opponent">
+          <span class="opt-label">Opponent</span>
+          <div class="opt-choices" data-opt="mode">
+            <button role="radio" data-val="local">Two players on this device</button>
+            <button role="radio" data-val="ai">Play the computer</button>
+          </div>
+        </div>
+        <div class="opt-row ai-only" role="radiogroup" aria-label="Your side">
+          <span class="opt-label">Your side</span>
+          <div class="opt-choices" data-opt="human">
+            <button role="radio" data-val="dawn"><span class="swatch swatch-dawn"></span>Dawn, moves first</button>
+            <button role="radio" data-val="dusk"><span class="swatch swatch-dusk"></span>Dusk</button>
+          </div>
+        </div>
+        <div class="opt-row ai-only" role="radiogroup" aria-label="Computer strength">
+          <span class="opt-label">Strength</span>
+          <div class="opt-choices" data-opt="level">
+            <button role="radio" data-val="easy">Easy</button>
+            <button role="radio" data-val="normal">Normal</button>
+            <button role="radio" data-val="hard">Hard</button>
+          </div>
+        </div>
+        <div class="opt-row" role="radiogroup" aria-label="Clock">
+          <span class="opt-label">Clock</span>
+          <div class="opt-choices" data-opt="clock">
+            <button role="radio" data-val="0">Off</button>
+            <button role="radio" data-val="5">5 min</button>
+            <button role="radio" data-val="10">10 min</button>
+            <button role="radio" data-val="15">15 min</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button class="btn btn-primary" data-act="begin">Begin</button>
+        <button class="btn btn-quiet" data-act="resume" hidden>Resume last game <span class="resume-meta"></span></button>
+        <button class="btn btn-quiet" data-act="back" hidden>Back to the game</button>
+        <button class="btn btn-link" data-act="rules">How to play</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- end screen -->
+  <div id="end" class="overlay overlay-end" hidden role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="end-inner">
+      <div class="end-emblem" aria-hidden="true"></div>
+      <h2 id="end-title" class="end-title">Dawn wins</h2>
+      <p class="end-reason"></p>
+      <p class="end-meta"></p>
+      <div class="end-actions">
+        <button class="btn btn-primary" data-act="rematch">Rematch</button>
+        <button class="btn btn-quiet" data-act="review">Look at the board</button>
+        <button class="btn btn-quiet" data-act="new">New game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- confirm -->
+  <div id="confirm" class="overlay overlay-confirm" hidden role="alertdialog" aria-modal="true">
+    <div class="confirm-inner">
+      <p class="confirm-text"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-primary" data-act="yes">Yes</button>
+        <button class="btn btn-quiet" data-act="no">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- rules -->
+  <div id="rules" class="overlay overlay-rules" hidden role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="rules-sheet">
+      <button class="rules-close" data-act="close" aria-label="Close the rules"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="rules-body"></div>
+    </div>
+  </div>
+
+  <div id="fly-layer" aria-hidden="true"></div>
+  <noscript><p class="noscript">Wyrmcourt needs JavaScript to run.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

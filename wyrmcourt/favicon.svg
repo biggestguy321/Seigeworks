@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Wyrmcourt</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6e2b0"/>
+      <stop offset="1" stop-color="#c0903f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="47" fill="#11100d" stroke="url(#g)" stroke-width="4"/>
+  <g transform="translate(14 10) scale(0.74)" fill="url(#g)">
+    <path d="M22 91 C20 72 21 56 29 43 L10 12 L40 32 C49 28 58 29 65 34 L86 45 C92 48 95 53 93 58 L70 61 L90 69 C85 76 74 78 63 75 C57 81 55 86 55 91 Z"/>
+    <path d="M26 60 L12 56 L24 51 Z M25 74 L11 72 L23 66 Z M36 33 L33 18 L45 30 Z"/>
+    <circle cx="55" cy="43" r="4.2" fill="#11100d"/>
+  </g>
+</svg>
