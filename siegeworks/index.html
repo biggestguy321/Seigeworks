@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siegeworks</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/board.css">
+<style>
+  html, body { overflow: auto; }
+  body { background: radial-gradient(120% 80% at 70% 10%, #2c2219, #120e0a 70%); min-height: 100%; }
+  main { max-width: 980px; margin: 0 auto; padding: 9vh 6vw 8vh; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(76px, 13vw, 170px); line-height: 0.8; margin: 0; }
+  .lede { font-size: 22px; color: var(--dim); max-width: 36ch; line-height: 1.4; margin: 18px 0 40px; }
+  .choices { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  .choice { display: block; text-decoration: none; color: inherit; border-radius: 18px; padding: 26px 26px 24px; min-height: 210px; }
+  .choice .t { font-family: var(--display); font-size: 46px; line-height: 0.95; }
+  .choice .d { margin-top: 10px; font-size: 17px; line-height: 1.4; opacity: 0.85; max-width: 34ch; }
+  .board { background: #e4dfd3; color: #1e1b26; }
+  .board .t { color: #2c4a86; }
+  .phone { background: #1f1914; border: 1.5px solid rgba(226, 116, 46, 0.5); }
+  .phone .t { color: var(--ember); }
+  .how { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; color: var(--dim); font-size: 16px; line-height: 1.45; }
+  .how b { display: block; color: var(--ink); font-size: 18px; margin-bottom: 4px; }
+  @media (max-width: 720px) { .choices, .how { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Siegeworks</h1>
+  <p class="lede">A two-player siege game for one laptop and two phones. One player tries to take the castle before a relief army arrives. The other tries to hold out until it does.</p>
+  <div class="choices">
+    <a class="choice board" href="board.html"><div class="t">Open the board</div><div class="d">Open this on a laptop both players can see. It shows the castle, runs the game and gives each player a code to scan.</div></a>
+    <a class="choice phone" href="play.html"><div class="t">Join with a phone</div><div class="d">Scan the code on the laptop, or open this and type in the game code.</div></a>
+  </div>
+  <div class="how">
+    <div><b>Secret orders</b>Every day has a day phase and a night phase. In each one, both players choose orders on their phones and lock them in.</div>
+    <div><b>Watch it happen</b>Then the laptop shows both players what their orders did: engines firing, walls breaking, fires spreading and assaults on the walls.</div>
+    <div><b>Hidden information</b>Tunnels, traitors and the castle's hidden granary, well and secret door. Each phone shows only what that player knows.</div>
+  </div>
+</main>
+</body>
+</html>
